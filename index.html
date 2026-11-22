@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1e">
+<title>소수의 자물쇠와 음악</title>
+<meta name="description" content="Mathe 03 부록 — 소인수분해와 곱하기·쪼개기의 비대칭, 장난감 RSA로 잠그고 열기, RSA-250·260·2048 크기, 에라토스테네스의 체와 쌍둥이 소수, 가우스 곡선과 소수 정리, 유클리드 증명, 리만 영점 100개로 소수 계단을 되살리는 소수의 음악">
+<style>:root{--bg:#0b0f1e;--card:#131a30;--card2:#1b2442;--fg:#eef2ff;--mut:#a4b0cf;--line:#2b3760;--am:#ffd166;--ok:#7ee0a0;--bad:#ff7a6a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.55}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:1.2rem;margin:6px 0}
+h1 small{display:block;font-size:.76rem;color:var(--mut);font-weight:400}
+.tabs{display:flex;gap:5px;margin:10px 0}
+.tabs button{flex:1;padding:9px 2px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-size:.82rem;font-weight:600}
+.tabs button.on{background:#ffd166;color:#0b0f1e;border-color:#ffd166}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:1rem;margin:2px 0 8px}
+.note{font-size:.86rem;color:var(--mut);margin:8px 0 0}
+.note b{color:var(--fg)}
+.btn{padding:12px 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#e0a82e,#ffe08a);color:#0b0f1e;font-weight:800;font-size:.95rem;flex:1}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--fg);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.84rem}
+.pill.on{border-color:var(--am);background:#3a3214}
+.lbl{font-size:.8rem;color:var(--mut)}
+label.f{display:block;font-size:.84rem;color:var(--mut);margin:12px 0 4px}
+input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.95rem}
+input[type=range]{width:100%;accent-color:#ffd166}
+.sl{display:grid;grid-template-columns:70px 1fr 64px;gap:8px;align-items:center;font-size:.86rem;margin-top:8px}
+.sl b{text-align:right}
+canvas{display:block;width:100%;border-radius:12px;background:#070a16;margin-top:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.hud{display:flex;justify-content:space-between;font-weight:800;font-variant-numeric:tabular-nums;font-size:.92rem}
+.hud b{color:var(--am)}
+.say{background:#1d2440;border-left:3px solid var(--am);border-radius:8px;padding:9px 11px;font-size:.92rem;margin-top:10px}
+.say b{color:#ffe08a}
+.res{margin-top:10px;font-size:.92rem;border-radius:10px;padding:10px 12px}
+.res.g{background:#14301f;border:1px solid #2f7a52}.res.r{background:#3a1d1d;border:1px solid #8a3a3a}.res.y{background:#3a3218;border:1px solid #8a7a3a}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opts button{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.92rem}
+.opts button.pick{border-color:var(--am);background:#3a3214}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cards button{min-height:96px;border-radius:12px;border:1px solid var(--line);background:#f4f4f2;color:#0e0e10;font-size:.9rem;font-weight:700;padding:10px;line-height:1.45}
+.cards button.flip{background:#2a2a18;color:#ffe08a;border-color:var(--am);font-weight:600}
+.cards button:last-child:nth-child(odd){grid-column:1/-1}
+.it{margin-top:10px}.it .q{font-size:.9rem}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:5px}
+.seg button{padding:7px 2px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:.76rem}
+.seg button.on{background:#f4f4f2;color:#0e0e10;border-color:#f4f4f2;font-weight:700}
+.tw{overflow-x:auto;margin-top:10px;border-radius:10px;border:1px solid var(--line)}
+table.df{border-collapse:collapse;width:100%;font-size:.85rem}
+table.df th,table.df td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.df th{color:var(--mut);font-weight:600;width:32%;background:#18203a}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:6px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:.86rem}
+.tips{margin:4px 0;padding-left:20px;font-size:.92rem}.tips li{margin:4px 0}
+.sum3{margin-top:12px;background:linear-gradient(135deg,#2a2a18,#1c1c22);border:1px solid #6a5a2a;border-radius:14px;padding:12px 14px;font-size:.94rem}
+.sum3 b{color:#ffe08a}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{text-align:center;color:var(--mut);font-size:.78rem;margin-top:18px}
+footer a{color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.stats div{background:var(--card2);border-radius:10px;padding:7px 6px;text-align:center;font-size:.74rem;color:var(--mut)}
+.stats div b{display:block;font-size:1rem;color:var(--fg);font-variant-numeric:tabular-nums;word-break:break-all}
+input[type=number]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:1rem}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;word-break:break-all}
+.tw{max-height:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🔐 소수의 자물쇠와 음악<small>Mathe 03 부록 · 소수와 리만 가설, 그리고 인터넷 자물쇠</small></h1>
+<div class="tabs">
+<button data-tab="t1" class="on">① 숫자의 원자</button>
+<button data-tab="t2">② RSA 자물쇠</button>
+<button data-tab="t3">③ 소수의 길</button>
+<button data-tab="t4">④ 리만의 음악</button>
+</div>
+
+<section id="tab-t1">
+<div class="card">
+<h2>⚛️ 소인수분해 — 수를 원자로 쪼개기</h2>
+<div class="row"><input type="number" id="fn" value="10403" min="2" max="999999999999"><button class="btn" id="fGo" style="flex:none">쪼개기</button></div>
+<canvas id="ftCv"></canvas>
+<div class="say" id="fSay"></div>
+<p class="note">1보다 큰 모든 자연수는 소수들의 곱으로, 그것도 <b>단 한 가지 방법</b>으로 쪼개집니다. 15 = 3 × 5, 21 = 3 × 7.</p>
+</div>
+<div class="card">
+<h2>⚖️ 곱하기는 쉽고, 쪼개기는 어렵다</h2>
+<div class="sl"><span>소수 자릿수</span><input type="range" id="dg" min="1" max="300" value="3"><b id="dgV">3자리</b></div>
+<canvas id="asCv"></canvas>
+<div class="stats"><div>곱하기 (한 자리씩)<b id="aM">—</b></div><div>하나씩 나눠 보기<b id="aT">—</b></div><div>배 차이<b id="aR">—</b></div></div>
+<div class="say" id="asSay"></div>
+<p class="note">"하나씩 나눠 보기"는 가장 단순한 방법(√N까지 차례로 나누기)의 횟수입니다. 실제 기록은 훨씬 영리한 방법(수체 체)을 쓰지만, 그래도 자릿수가 커지면 급격히 어려워집니다. 횟수는 대략의 크기입니다.</p>
+</div>
+</section>
+
+<section id="tab-t2" hidden>
+<div class="card">
+<h2>🔑 장난감 RSA — 직접 잠그고 열어 보기</h2>
+<div class="row"><button class="pill on" data-pq="0">p=61, q=53</button><button class="pill" data-pq="1">p=101, q=103</button><button class="pill" data-pq="2">p=1009, q=1013</button></div>
+<div class="stats"><div>공개 자물쇠 n = p×q<b id="rN">—</b></div><div>공개 지수 e<b id="rE">—</b></div><div>비밀 열쇠 d<b id="rD">—</b></div></div>
+<label class="f">보낼 비밀 숫자 (n보다 작게)</label>
+<input type="number" id="msg" value="1234">
+<div class="row" style="margin-top:8px"><button class="btn" id="enc">🔒 잠그기</button><button class="btn sec" id="dec">🔓 d로 열기</button><button class="btn sec" id="brk">🕵️ 열쇠 없이</button></div>
+<div class="say mono" id="rSay">잠그기를 눌러 보세요.</div>
+<p class="note">자물쇠(n, e)는 누구나 잠글 수 있지만, 여는 열쇠 d는 <b>두 소수 p, q를 아는 사람</b>만 만들 수 있습니다. 실제 RSA는 아래처럼 훨씬 큰 수를 씁니다.</p>
+</div>
+<div class="card">
+<h2>📏 얼마나 큰 수를 쓰나</h2>
+<canvas id="szCv"></canvas>
+<div class="tw"><table class="df"><tbody>
+<tr><th>RSA-250 (250자리)</th><td>2020년 2월 분해, 컴퓨터 코어 하나로 치면 약 2,700년어치 계산</td></tr>
+<tr><th>RSA-260 (260자리)</th><td>2026년 9월 3일 분해, 공개 도전 숫자 최고 기록</td></tr>
+<tr><th>RSA-2048 (617자리)</th><td>실제로 쓰는 열쇠 크기, 공개 분해 기록 없음</td></tr>
+</tbody></table></div>
+<p class="note">쪼개기가 어렵다는 것은 <b>증명된 사실이 아니라</b>, 지금까지 아무도 빠른 방법을 찾지 못했다는 경험적 사실입니다.</p>
+</div>
+<div class="card">
+<h2>⚛️ 진짜 위협은 양자 컴퓨터</h2>
+<div class="say" style="margin-top:0">1994년 피터 쇼어는 충분히 큰 양자 컴퓨터가 있으면 큰 수를 빠르게 쪼갤 수 있는 방법을 내놓았습니다. 아직 그만한 양자 컴퓨터는 없지만, 미국 국립표준기술연구소(NIST)는 2024년 <b>양자 컴퓨터로도 풀기 어려운 새 암호 표준</b>을 발표했습니다. 리만 가설이 증명된다고 은행 보안이 무너질 가능성은 낮습니다. 리만 가설은 소수가 <b>전체적으로</b> 어떻게 퍼져 있는지에 관한 이야기이지, 특정한 큰 수를 빠르게 쪼개는 방법이 아니기 때문입니다.</div>
+</div>
+</section>
+
+<section id="tab-t3" hidden>
+<div class="card">
+<h2>🌌 1부터 100까지 — 들쭉날쭉한 소수</h2>
+<canvas id="svCv"></canvas>
+<div class="row" style="margin-top:6px"><button class="btn sec" id="svGo">🧹 에라토스테네스의 체 돌리기</button></div>
+<div class="say" id="svSay">소수는 25개. 2와 3은 붙어 있고, 89 다음 소수는 여덟 칸 뒤 97입니다. 11과 13 같은 쌍둥이 소수는 노란 테두리로 표시했습니다.</div>
+</div>
+<div class="card">
+<h2>📈 가우스의 곡선 — 몇 개인지는 예측된다</h2>
+<div class="sl"><span>어디까지</span><input type="range" id="xm" min="2" max="6" step=".5" value="3"><b id="xmV">1,000</b></div>
+<canvas id="pnCv"></canvas>
+<div class="stats"><div>실제 소수 개수<b id="pA">—</b></div><div>x / ln x<b id="pB">—</b></div><div>로그 적분 Li(x)<b id="pC">—</b></div></div>
+<div class="say" id="pnSay"></div>
+<p class="note">열다섯 살 가우스(1792년 무렵)가 알아챈 규칙은 1896년 <b>소수 정리</b>로 증명되었습니다. 곡선은 실제 개수와 딱 맞지 않고 조금씩 어긋납니다. 그 <b>오차</b>의 비밀이 리만의 영점에 있습니다. 앱이 직접 체로 세고 계산한 값입니다.</p>
+</div>
+<div class="card">
+<h2>♾️ 소수는 끝이 없다 — 유클리드</h2>
+<div class="row"><button class="pill on" data-eu="3">2·3·5 + 1</button><button class="pill" data-eu="4">2·3·5·7 + 1</button><button class="pill" data-eu="6">…·13 + 1</button><button class="pill" data-eu="7">…·17 + 1</button></div>
+<div class="say mono" id="euSay"></div>
+</div>
+</section>
+
+<section id="tab-t4" hidden>
+<div class="card">
+<h2>🎼 소수의 음악 — 영점을 하나씩 더하면</h2>
+<div class="sl"><span>영점 개수</span><input type="range" id="nz" min="0" max="100" value="0"><b id="nzV">0개</b></div>
+<canvas id="muCv"></canvas>
+<div class="row" style="margin-top:6px"><button class="btn sec" id="muPlay">▶ 하나씩 더하기</button></div>
+<div class="say" id="muSay"></div>
+<p class="note">회색 계단은 소수(와 소수의 거듭제곱)가 나올 때마다 log p만큼 오르는 <b>소수 계단</b>(체비쇼프 함수 ψ)입니다. 매끄러운 곡선에 리만 제타 함수의 영점이 만드는 파동을 하나씩 더하는 <b>리만–폰 망골트 공식</b>을 앱이 직접 계산했습니다. 영점 100개는 mpmath로 구한 값입니다.</p>
+</div>
+<div class="card">
+<h2>📍 영점이 한 줄로 선다</h2>
+<canvas id="zpCv"></canvas>
+<div class="say">쉬운 영점을 빼면, 나머지 영점은 실수부가 0과 1 사이인 띠 안에 있습니다. 리만은 그 점들이 띠의 한가운데, <b>실수부 ½인 직선</b> 위에 놓인다고 짐작했습니다. "매우 그럴듯하지만, 몇 번 시도하다 증명은 잠시 미뤄 두었다." 컴퓨터가 수조 개를 확인했지만 예외는 없었습니다. 그래도 무한히 많은 영점 전부는 아니어서, <b>여전히 가설</b>입니다.</div>
+</div>
+<div class="card">
+<h2>🗓️ 백육십 년의 질문</h2>
+<div class="tw"><table class="df"><tbody>
+<tr><th>기원전 300년 무렵</th><td>유클리드, 소수는 무한하다</td></tr>
+<tr><th>1792년 무렵</th><td>열다섯 살 가우스, 소수 개수의 곡선</td></tr>
+<tr><th>1859년</th><td>리만의 여덟 쪽 논문, 제타 함수의 영점</td></tr>
+<tr><th>1896년</th><td>소수 정리 증명</td></tr>
+<tr><th>1900년</th><td>힐베르트의 20세기 과제 목록</td></tr>
+<tr><th>1932년 무렵</th><td>지겔, 리만 유고에서 영점 계산 공식 발견</td></tr>
+<tr><th>1977년</th><td>RSA 암호</td></tr>
+<tr><th>1994년</th><td>쇼어의 양자 알고리즘</td></tr>
+<tr><th>2000년</th><td>클레이 밀레니엄 문제(각 100만 달러), 지금까지 풀린 것은 푸앵카레 추측 하나</td></tr>
+<tr><th>2024년</th><td>NIST 양자 내성 암호 표준</td></tr>
+<tr><th>2026년 9월</th><td>RSA-260 분해</td></tr>
+</tbody></table></div>
+<div class="sum3"><b>한마디</b><br>백육십 년 전 순수한 호기심으로 던진 질문이, 지금 우리 손안의 스마트폰을 지키는 수학과 이어져 있습니다. <b>쓸모를 묻지 않고 던진 질문이, 가장 멀리 갑니다.</b></div>
+</div>
+</section>
+
+<footer>© 2026 정필 수심명 · <a href="https://blog.naver.com/omyman" target="_blank" rel="noopener">blog.naver.com/omyman</a><br>Mathe 03 부록 · 인터넷 없이 동작 · 아무것도 저장하지 않음</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800);}
+let touched=false;document.addEventListener('pointerdown',()=>{touched=true;},{once:true,capture:true});
+const vib=n=>{if(!touched)return;try{navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
+function prep(cv,ratio){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth||320,h=Math.round(w*ratio);
+  cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{c,w,h};}
+function T(c,s,x,y,col,size,al,bl,wt){c.fillStyle=col;c.font=`${wt||''} ${size||12}px -apple-system,"Malgun Gothic",sans-serif`;c.textAlign=al||'center';c.textBaseline=bl||'middle';c.fillText(s,x,y);}
+function single(sel,attr,fn){$$(sel).forEach(b=>b.onclick=()=>{$$(sel).forEach(x=>x.classList.toggle('on',x===b));vib(8);fn(b.dataset[attr]);});}
+function rr(c,x,y,w,h,r){r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+
+const GOLD='#ffd166',MU='#a4b0cf',FG='#eef2ff',SKY='#7cc4ff',OKC='#7ee0a0',BADC='#ff7a6a',PU='#b79cff';
+const ZEROS=[14.134725, 21.02204, 25.010858, 30.424876, 32.935062, 37.586178, 40.918719, 43.327073, 48.005151, 49.773832, 52.970321, 56.446248, 59.347044, 60.831779, 65.112544, 67.079811, 69.546402, 72.067158, 75.704691, 77.14484, 79.337375, 82.910381, 84.735493, 87.425275, 88.809111, 92.491899, 94.651344, 95.870634, 98.831194, 101.317851, 103.725538, 105.446623, 107.168611, 111.029536, 111.874659, 114.320221, 116.22668, 118.790783, 121.370125, 122.946829, 124.256819, 127.516684, 129.578704, 131.087689, 133.497737, 134.75651, 138.116042, 139.736209, 141.123707, 143.111846, 146.000982, 147.422765, 150.05352, 150.925258, 153.024694, 156.112909, 157.597592, 158.849988, 161.188964, 163.03071, 165.537069, 167.18444, 169.094515, 169.911976, 173.411537, 174.754192, 176.441434, 178.377408, 179.916484, 182.207078, 184.874468, 185.598784, 187.228923, 189.416159, 192.026656, 193.079727, 195.265397, 196.876482, 198.01531, 201.264752, 202.493595, 204.189672, 205.394697, 207.906259, 209.57651, 211.690863, 213.347919, 214.547045, 216.169539, 219.067596, 220.714919, 221.430706, 224.007, 224.983325, 227.421444, 229.337413, 231.250189, 231.987235, 233.693404, 236.52423];
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+function sci(e){/* 10^e 표기 */if(e<6)return fmt(Math.pow(10,e));const m=Math.pow(10,e-Math.floor(e));return `${m.toFixed(1)}×10^${Math.floor(e)}`;}
+/* ---------- ① 소인수분해 ---------- */
+function factor(n){const f=[];let m=n;for(let d=2n;d*d<=m;d+=(d===2n?1n:2n)){while(m%d===0n){f.push(d);m/=d;}}if(m>1n)f.push(m);return f;}
+function ftDraw(n,f){const{c,w,h}=prep($('#ftCv'),.5);c.fillStyle='#070a16';c.fillRect(0,0,w,h);
+  // 가지 나무: n → f0 × (나머지) …
+  const dx=Math.min(40,(w*.62)/Math.max(1,f.length));let rest=n,x=w*.2,y=24,step=Math.min(42,(h-40)/Math.max(1,f.length));T(c,rest.toLocaleString(),x,y,FG,14,'center','middle','800');
+  f.forEach((p,i)=>{if(i===f.length-1)return;const ny=y+step;rest/=p;c.strokeStyle='#3b4a7a';c.lineWidth=2;c.beginPath();c.moveTo(x,y+9);c.lineTo(x-dx*.6,ny-8);c.moveTo(x,y+9);c.lineTo(x+dx,ny-8);c.stroke();
+    c.fillStyle=GOLD;c.beginPath();c.arc(x-dx*.6,ny,15,0,7);c.fill();T(c,p.toString(),x-dx*.6,ny,'#0b0f1e',p>999n?9:12,'center','middle','800');x+=dx;y=ny;T(c,rest.toLocaleString(),x,y,FG,13,'center','middle','700');});
+  if(f.length){const last=f[f.length-1].toString();c.fillStyle=GOLD;c.beginPath();c.arc(x,y,Math.max(15,last.length*4.5),0,7);c.fill();T(c,last,x,y,'#0b0f1e',last.length>3?10:12,'center','middle','800');}}
+function doFactor(){let v=$('#fn').value.trim();if(!/^\d+$/.test(v)||BigInt(v)<2n){toast('2 이상의 자연수를 넣어 주세요');return;}let n=BigInt(v);if(n>999999999999n){n=999999999999n;$('#fn').value=n.toString();}
+  const t0=performance.now(),f=factor(n),ms=performance.now()-t0;ftDraw(n,f);
+  const cnt={};f.forEach(p=>cnt[p]=(cnt[p]||0)+1);const s=Object.entries(cnt).map(([p,k])=>k>1?`${p}^${k}`:p).join(' × ');
+  $('#fSay').innerHTML=f.length===1?`<b>${n}</b>은(는) <b>소수</b>입니다. 더 쪼갤 수 없는 숫자의 원자입니다.`:`<b>${n.toLocaleString()}</b> = <b>${s}</b> (계산 ${ms.toFixed(1)}ms)`+(n===10403n?'. 101 × 103은 종이와 연필로도 금방 나오지만, 거꾸로 10,403을 쪼개려면 3, 5, 7, … 한참을 나눠 봐야 합니다.':'');vib(10);}
+$('#fGo').onclick=doFactor;
+function asDraw(){const d=+$('#dg').value;$('#dgV').textContent=d+'자리';const mul=d*d,trialE=d-Math.log10(d*Math.LN10);
+  const{c,w,h}=prep($('#asCv'),.45);c.fillStyle='#070a16';c.fillRect(0,0,w,h);const L=90,R=w-12,mx=Math.max(4,trialE)+1,X=e=>L+(R-L)*e/mx;
+  [['곱하기',Math.log10(mul),SKY],['쪼개기',trialE,BADC]].forEach(([lab,e,col],i)=>{const y=22+i*((h-40)/2);T(c,lab,L-8,y+14,col,13,'right','middle','800');c.fillStyle=col;rr(c,L,y,Math.max(3,X(e)-L),28,6);c.fill();T(c,'10^'+e.toFixed(1),Math.min(R-40,X(e)+6),y+14,FG,11,'left','middle','700');});
+  T(c,'걸음 수 (로그 눈금)',w/2,h-8,MU,10);
+  $('#aM').textContent=fmt(mul)+'번';$('#aT').textContent=sci(trialE)+'번';$('#aR').textContent=sci(Math.max(0,trialE-Math.log10(mul)))+'배';
+  const sec=Math.pow(10,trialE-9),yrs=sec/3.15e7;
+  $('#asSay').innerHTML=`${d}자리 소수 두 개를 곱하면 한 자리 곱셈 약 <b>${fmt(mul)}</b>번. 거꾸로 ${2*d}자리 수를 하나씩 나눠 보면 약 <b>${sci(trialE)}</b>번. 1초에 10억 번 나누는 컴퓨터로 `+(yrs<1e-6?'순식간입니다.':yrs<1?`약 ${sec<60?sec.toFixed(1)+'초':sec<3600?(sec/60).toFixed(0)+'분':(sec/3600).toFixed(0)+'시간'}.`:`약 <b>${sci(Math.log10(yrs))}년</b>.`)+(d>=100?' 우주의 나이(약 1.4×10^10년)도 훌쩍 넘습니다.':'');}
+$('#dg').oninput=asDraw;
+/* ---------- ② RSA ---------- */
+const PQ=[[61n,53n],[101n,103n],[1009n,1013n]];let rp=PQ[0],R={};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function egcd(a,b){if(b===0n)return[a,1n,0n];const[g,x,y]=egcd(b,a%b);return[g,y,x-(a/b)*y];}
+function modinv(a,m){const[g,x]=egcd(a,m);return((x%m)+m)%m;}
+function modpow(b,e,m){let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n;}return r;}
+function setRSA(){const[p,q]=rp,n=p*q,phi=(p-1n)*(q-1n);let e=[17n,7n,11n,13n,65537n].find(e=>gcd(e,phi)===1n);R={p,q,n,phi,e,d:modinv(e,phi),c:null};
+  $('#rN').textContent=n.toString();$('#rE').textContent=e.toString();$('#rD').textContent='🙈 감춤';$('#rSay').innerHTML='잠그기를 눌러 보세요.';if(BigInt($('#msg').value||0)>=n)$('#msg').value=(n/2n).toString();}
+single('[data-pq]','pq',v=>{rp=PQ[+v];setRSA();});
+$('#enc').onclick=()=>{let m=BigInt($('#msg').value||'0');if(m<=0n||m>=R.n){toast(`1부터 ${R.n-1n} 사이로 넣어 주세요`);return;}R.c=modpow(m,R.e,R.n);R.m=m;$('#rSay').innerHTML=`🔒 ${m}^${R.e} mod ${R.n} = <b>${R.c}</b><br>이 숫자만 보고는 원래 숫자를 알기 어렵습니다.`;vib(10);};
+$('#dec').onclick=()=>{if(R.c===null){toast('먼저 잠가 주세요');return;}$('#rD').textContent=R.d.toString();const m=modpow(R.c,R.d,R.n);$('#rSay').innerHTML=`🔓 ${R.c}^${R.d} mod ${R.n} = <b>${m}</b> ✔<br>비밀 열쇠 d = ${R.d}는 p=${R.p}, q=${R.q}를 알아야 만들 수 있습니다.`;vib([20,30,40]);};
+$('#brk').onclick=()=>{if(R.c===null){toast('먼저 잠가 주세요');return;}const t0=performance.now();let k=0,p=0n;for(let d=2n;d*d<=R.n;d++){k++;if(R.n%d===0n){p=d;break;}}const q=R.n/p,phi=(p-1n)*(q-1n),d=modinv(R.e,phi),m=modpow(R.c,d,R.n),ms=performance.now()-t0;
+  $('#rSay').innerHTML=`🕵️ n=${R.n}을 2부터 하나씩 나눠 <b>${k}</b>번 만에 ${p} × ${q}를 찾았습니다(${ms.toFixed(2)}ms). 그러자 d=${d}, 원래 숫자 <b>${m}</b>도 열렸습니다.<br>이 장난감은 n이 ${R.n.toString().length}자리라 금방이지만, 실제 열쇠는 <b>617자리</b>입니다.`;vib(30);};
+function szDraw(){const{c,w,h}=prep($('#szCv'),.4);c.fillStyle='#070a16';c.fillRect(0,0,w,h);const L=96,R=w-40,X=v=>L+(R-L)*v/617;
+  [['장난감 RSA',String(R.n||'3233').length,SKY],['RSA-250',250,OKC],['RSA-260',260,GOLD],['RSA-2048',617,BADC]].forEach(([lab,v,col],i)=>{const y=12+i*((h-20)/4);T(c,lab,L-8,y+10,col,11,'right','middle','700');c.fillStyle=col;rr(c,L,y,Math.max(3,X(v)-L),20,5);c.fill();T(c,v+'자리',X(v)+4,y+10,FG,10.5,'left');});}
+/* ---------- ③ 소수의 길 ---------- */
+const NMAX=1000000,SIEVE=new Uint8Array(NMAX+1);SIEVE[0]=SIEVE[1]=1;for(let i=2;i*i<=NMAX;i++)if(!SIEVE[i])for(let j=i*i;j<=NMAX;j+=i)SIEVE[j]=1;
+const isP=n=>n>=2&&!SIEVE[n];
+let svStep=99,svT=null;
+function svDraw(){const{c,w,h}=prep($('#svCv'),.9);c.fillStyle='#070a16';c.fillRect(0,0,w,h);const cw=(w-20)/10,ch=(h-20)/10;
+  const killedBy=n=>{for(const p of [2,3,5,7])if(p<=svStep&&n!==p&&n%p===0)return p;return 0;};
+  for(let n=1;n<=100;n++){const i=(n-1)%10,j=Math.floor((n-1)/10),x=10+i*cw,y=10+j*ch;const k=n===1?1:killedBy(n),prime=!k&&n>1,done=svStep>=7||n<=svStep*svStep;
+    const twin=prime&&(isP(n+2)||isP(n-2))&&svStep>=7;
+    c.fillStyle=n===1?'#141a30':k?'#141a30':(svStep>=7?'#2b3a6a':'#1b2442');rr(c,x+2,y+2,cw-4,ch-4,6);c.fill();
+    if(prime&&svStep>=7){c.fillStyle='#ffd16633';rr(c,x+2,y+2,cw-4,ch-4,6);c.fill();}
+    if(twin){c.strokeStyle=GOLD;c.lineWidth=2;rr(c,x+3,y+3,cw-6,ch-6,6);c.stroke();}
+    T(c,n+'',x+cw/2,y+ch/2,k||n===1?'#4a5680':prime&&svStep>=7?GOLD:FG,Math.min(14,cw*.38),'center','middle',prime&&svStep>=7?'800':'600');}}
+$('#svGo').onclick=()=>{clearInterval(svT);svStep=1;const seq=[2,3,5,7];let i=0;svDraw();svT=setInterval(()=>{svStep=seq[i++];svDraw();vib(8);if(i>=seq.length){clearInterval(svT);$('#svSay').innerHTML='2, 3, 5, 7의 배수를 지우고 남은 것이 소수 <b>25개</b>. √100 = 10이라 7까지만 지우면 충분합니다. 2와 3은 바로 붙어 있고, <b>89 다음 소수는 여덟 칸 뒤 97</b>. 노란 테두리는 11·13 같은 <b>쌍둥이 소수</b>입니다.';}},700);};
+function Li(x){/* li(x)=1.045+∫ e^u/u du (u=ln2..ln x), 심프슨 */const N=2000,a=Math.log(2),bb=Math.log(x),hh=(bb-a)/N,f=u=>Math.exp(u)/u;let s=f(a)+f(bb);for(let i=1;i<N;i++)s+=(i%2?4:2)*f(a+i*hh);return s*hh/3+1.045;}
+function pnDraw(){const e=+$('#xm').value,X0=Math.round(Math.pow(10,e));$('#xmV').textContent=fmt(X0);const{c,w,h}=prep($('#pnCv'),.6);c.fillStyle='#070a16';c.fillRect(0,0,w,h);
+  let cnt=0;const pts=[];const S=400,stepX=X0/S;let k=1;for(let n=2;n<=X0;n++){if(isP(n))cnt++;if(n>=k*stepX||n===X0){pts.push([n,cnt]);k++;}}
+  const L=46,R=w-10,Tp=14,B=h-24,Ymax=Math.max(cnt,Li(X0))*1.08,Xp=x=>L+(R-L)*x/X0,Yp=y=>B-(B-Tp)*y/Ymax;
+  [0,.5,1].forEach(f=>{c.strokeStyle='#1b2442';c.beginPath();c.moveTo(L,Yp(Ymax*f));c.lineTo(R,Yp(Ymax*f));c.stroke();T(c,fmt(Ymax*f),L-4,Yp(Ymax*f),MU,9,'right');});
+  T(c,fmt(X0),R,B+12,MU,9,'right');T(c,'0',L,B+12,MU,9);
+  c.strokeStyle=FG;c.lineWidth=2;c.beginPath();let pv=0;pts.forEach(([x,y],i)=>{if(!i)c.moveTo(Xp(0),Yp(0));c.lineTo(Xp(x),Yp(pv));c.lineTo(Xp(x),Yp(y));pv=y;});c.stroke();
+  [[x=>x/Math.log(x),SKY],[Li,GOLD]].forEach(([fn,col])=>{c.strokeStyle=col;c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();for(let i=1;i<=100;i++){const x=Math.max(3,X0*i/100);i===1?c.moveTo(Xp(x),Yp(fn(x))):c.lineTo(Xp(x),Yp(fn(x)));}c.stroke();c.setLineDash([]);});
+  const b=X0/Math.log(X0),l=Li(X0);$('#pA').textContent=fmt(cnt);$('#pB').textContent=fmt(b);$('#pC').textContent=fmt(l);
+  $('#pnSay').innerHTML=`${fmt(X0)}까지 소수는 <b>${fmt(cnt)}</b>개. 하나하나는 들쭉날쭉해도, 개수는 매끄러운 곡선을 따라갑니다. Li(x)와의 차이는 <b>${fmt(l-cnt)}</b>개(${((l-cnt)/cnt*100).toFixed(2)}%) — 이 <b>어긋남</b>이 다음 세대의 숙제였습니다.`;}
+$('#xm').oninput=pnDraw;
+const EU={3:['2×3×5+1','31','31은 소수 — 목록에 없던 새 소수!'],4:['2×3×5×7+1','211','211은 소수 — 또 새 소수!'],6:['2×3×5×7×11×13+1','30031','30031 = 59 × 509. 소수는 아니지만, 59도 509도 목록(2~13)에 없던 새 소수!'],7:['2×3×…×17+1','510511','510511 = 19 × 97 × 277. 역시 목록에 없던 새 소수들이 나옵니다.']};
+single('[data-eu]','eu',v=>{const e=EU[v];$('#euSay').innerHTML=`${e[0]} = <b>${e[1]}</b><br>${e[2]}<br>어떤 소수 목록을 가져와도, 다 곱하고 1을 더하면 목록 밖의 소수가 나옵니다. 그러니 소수 목록은 <b>결코 끝나지 않습니다</b>.`;});
+/* ---------- ④ 리만의 음악 ---------- */
+const XM=100,PSI=[];{let s=0;for(let n=1;n<=XM;n++){let m=n,p=0;for(let d=2;d<=n;d++)if(m%d===0){p=d;break;}if(p){while(m%p===0)m/=p;if(m===1)s+=Math.log(p);}PSI.push(s);}}
+function approx(x,N){let s=x-Math.log(2*Math.PI)-0.5*Math.log(1-1/(x*x));const lx=Math.log(x),sq=Math.sqrt(x);for(let k=0;k<N;k++){const g=ZEROS[k],a=g*lx,re=(0.5*Math.cos(a)+g*Math.sin(a))/(0.25+g*g);s-=2*sq*re;}return s;}
+let nz=0,muT=null;
+function muDraw(){$('#nzV').textContent=nz+'개';const{c,w,h}=prep($('#muCv'),.62);c.fillStyle='#070a16';c.fillRect(0,0,w,h);const L=34,R=w-10,Tp=14,B=h-22,X=x=>L+(R-L)*(x-2)/(XM-2),Y=y=>B-(B-Tp)*y/110;
+  [0,50,100].forEach(v=>{c.strokeStyle='#1b2442';c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();T(c,v+'',L-4,Y(v),MU,9,'right');});[2,25,50,75,100].forEach(x=>T(c,x+'',X(x),B+12,MU,9));
+  c.strokeStyle='#8a94b8';c.lineWidth=2;c.beginPath();for(let n=2;n<=XM;n++){const y0=PSI[n-2],y1=PSI[n-1];if(n===2)c.moveTo(X(2),Y(y0));c.lineTo(X(n),Y(y0));c.lineTo(X(n),Y(y1));}c.stroke();
+  c.strokeStyle=GOLD;c.lineWidth=2.2;c.beginPath();for(let i=0;i<=700;i++){const x=2.05+(XM-2.05)*i/700,y=approx(x,nz);i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y));}c.stroke();
+  T(c,'— 소수 계단',L+6,Tp+6,'#8a94b8',10,'left');T(c,`— 매끄러운 곡선 + 영점 파동 ${nz}개`,L+6,Tp+20,GOLD,10,'left');
+  let err=0;for(let x=10;x<=XM;x+=.5)err+=Math.abs(approx(x,nz)-PSI[Math.floor(x)-1]);err/=((XM-10)/.5+1);
+  $('#muSay').innerHTML=nz===0?'영점 없이 매끄러운 곡선(대략 y = x)만 그리면 계단의 <b>대략적인 높이</b>만 따라갑니다.':`영점 ${nz}개가 만든 파동을 더하자 곡선이 계단 모양을 <b>${nz<10?'흉내 내기 시작합니다':nz<40?'꽤 닮아 갑니다':'거의 그대로 살려 냅니다'}</b>. 평균 어긋남 ${err.toFixed(2)}. 여러 악기의 소리가 겹쳐 곡이 되듯, 그래서 <b>소수의 음악</b>이라고 부릅니다.`;}
+$('#nz').oninput=e=>{nz=+e.target.value;muDraw();};
+$('#muPlay').onclick=()=>{if(muT){clearInterval(muT);muT=null;$('#muPlay').textContent='▶ 하나씩 더하기';return;}nz=0;$('#muPlay').textContent='■ 멈춤';muT=setInterval(()=>{nz++;$('#nz').value=nz;muDraw();if(nz>=100){clearInterval(muT);muT=null;$('#muPlay').textContent='▶ 하나씩 더하기';}},90);};
+function zpDraw(){const{c,w,h}=prep($('#zpCv'),.7);c.fillStyle='#070a16';c.fillRect(0,0,w,h);const L=50,R=w-60,Tp=14,B=h-24,X=s=>L+(R-L)*s,Y=g=>B-(B-Tp)*g/240;
+  c.fillStyle='#1b2442';c.fillRect(X(0),Tp,X(1)-X(0),B-Tp);T(c,'임계 띠 0 < 실수부 < 1',(X(0)+X(1))/2,B+14,MU,10);
+  c.strokeStyle=GOLD;c.setLineDash([5,4]);c.beginPath();c.moveTo(X(.5),Tp);c.lineTo(X(.5),B);c.stroke();c.setLineDash([]);
+  [0,1].forEach(s=>T(c,s+'',X(s),B+4,MU,10));T(c,'½',X(.5),B+4,GOLD,12,'center','middle','800');
+  ZEROS.forEach((g,i)=>{c.fillStyle=GOLD;c.beginPath();c.arc(X(.5),Y(g),2.6,0,7);c.fill();});
+  ZEROS.slice(0,4).forEach(g=>T(c,g.toFixed(3)+'…',X(.5)+10,Y(g),FG,9.5,'left'));T(c,`${ZEROS.length}번째 ${ZEROS[99].toFixed(2)}`,X(.5)+10,Y(ZEROS[99]),MU,9.5,'left');
+  [0,100,200].forEach(v=>T(c,v+'',L-6,Y(v),MU,9,'right'));T(c,'허수부',L-6,Tp,MU,9,'right');}
+/* ---------- 공통 ---------- */
+function redraw(){if(!$('#tab-t1').hidden){doFactor();asDraw();}if(!$('#tab-t2').hidden)szDraw();if(!$('#tab-t3').hidden){svDraw();pnDraw();}if(!$('#tab-t4').hidden){muDraw();zpDraw();}}
+function show(t){$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));['t1','t2','t3','t4'].forEach(k=>$('#tab-'+k).hidden=k!==t);if(muT&&t!=='t4'){clearInterval(muT);muT=null;$('#muPlay').textContent='▶ 하나씩 더하기';}redraw();window.scrollTo(0,0);}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(redraw,120);});
+setRSA();$('[data-eu="3"]').click();redraw();
+
+})();
+</script>
+</body>
+</html>
